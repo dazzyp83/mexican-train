@@ -181,12 +181,11 @@ body.host { height: 100vh; overflow: hidden; }
 .panel .title { font-size: clamp(38px, 3.3vw, 66px); }
 .panel-foot { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; }
 /* Keep the main button in reach when a long seating list makes the panel scroll. */
-.panel .actions {
+.panel .actions:has(#primary) {
   position: sticky;
   bottom: calc(-1 * clamp(20px, 2.2vw, 40px));
   z-index: 1;
   padding: 14px 0 clamp(20px, 2.2vw, 40px);
-  margin-bottom: calc(-1 * clamp(20px, 2.2vw, 40px));
   background: linear-gradient(to bottom, rgba(25, 69, 54, 0), var(--felt) 24%);
 }
 
@@ -197,7 +196,7 @@ body.host { height: 100vh; overflow: hidden; }
 .setting label { display: flex; align-items: center; gap: 10px; font-size: 1.05em; cursor: pointer; }
 .setting input { width: 22px; height: 22px; accent-color: var(--signal); }
 
-.join { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
+.join { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; }
 .qr { width: clamp(150px, 12vw, 240px); background: #fff; border-radius: 12px; padding: 6px; }
 .qr svg { display: block; width: 100%; height: auto; }
 .code-line { margin: 0; color: var(--text-soft); }
@@ -205,9 +204,9 @@ body.host { height: 100vh; overflow: hidden; }
   display: block;
   font-family: var(--display);
   font-weight: 800;
-  font-size: clamp(52px, 4.6vw, 92px);
+  font-size: clamp(44px, 3.8vw, 84px);
   line-height: 1;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--signal);
 }
 .url { margin: 8px 0 0; color: var(--text-soft); font-size: 0.8em; word-break: break-all; }
@@ -426,7 +425,7 @@ body.player { min-height: 100dvh; font-size: 17px; }
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  min-height: 92px;
+  min-height: 104px;
   padding: 8px 2px 6px;
   border: 2px solid transparent;
   border-radius: 12px;
@@ -435,7 +434,7 @@ body.player { min-height: 100dvh; font-size: 17px; }
   font: 700 0.78em var(--body);
   cursor: pointer;
 }
-.swatch-train { display: block; height: 58px; width: auto; pointer-events: none; }
+.swatch-train { display: block; height: 70px; width: auto; pointer-events: none; }
 .swatch.is-selected { border-color: var(--signal); background: var(--felt-2); }
 .swatch:disabled { cursor: not-allowed; }
 .swatch:disabled .swatch-train { opacity: 0.25; filter: grayscale(1); }

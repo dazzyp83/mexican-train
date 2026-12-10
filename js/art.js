@@ -97,7 +97,7 @@ export function station(colour) {
 export const HUB_SRC = "assets/hub.webp";
 const SLOT = { cx: 0, cy: -0.007, w: 0.366, h: 0.202 }; // measured from the artwork, as fractions of its size
 const SPUR_RADIUS = 0.405; // middle of each spur, as a fraction of the artwork's size
-const SPUR_TRAIN = 0.17; // train length on a spur, as a fraction of the artwork's size
+const SPUR_TRAIN = 0.18; // train length on a spur, as a fraction of the artwork's size
 
 export function hubImage(size) {
   return `<image href="${HUB_SRC}" x="${-size / 2}" y="${-size / 2}" width="${size}" height="${size}"/>`;

@@ -7,13 +7,14 @@ import * as S from "./sound.js";
 import { confetti } from "./confetti.js";
 import qrcode from "./vendor/qrcode.mjs";
 
-// Track geometry, in the SVG's coordinate space (x 0 to 1000, y -80 to 810).
-const CX = 500, CY = 420, RX = 290, RY = 185;
-const SRX = RX + 115, SRY = RY + 130; // stations sit outside the track, clear of the train
+// Track geometry, in the SVG's coordinate space (1220 x 1000).
+// The top of the space is left clear for the score bubble above the top station.
+const CX = 610, CY = 557, RX = 396, RY = 273;
+const SRX = RX + 120, SRY = RY + 108; // stations sit just outside the track
 const TOP = -Math.PI / 2;
 const HOST_KEY = "mt-host-game";
-const HUB_SIZE = 316; // centre piece, sized to sit just inside the track
-const TRAIN_LENGTH = 78; // the results train on the track
+const HUB_SIZE = 470; // centre piece, sized to sit just inside the track
+const TRAIN_LENGTH = 96; // the results train on the track
 
 const svg = document.getElementById("track");
 const panel = document.getElementById("panel");
@@ -76,10 +77,10 @@ function buildTrack() {
   const ring = (rx, ry, attrs) => `<ellipse cx="${CX}" cy="${CY}" rx="${rx}" ry="${ry}" fill="none" ${attrs}/>`;
   svg.innerHTML = `
     <g class="rails" aria-hidden="true">
-      ${ring(RX, RY, 'stroke="#2C463B" stroke-width="46"')}
-      ${ring(RX, RY, 'stroke="#6E5A43" stroke-width="30" stroke-dasharray="7 11"')}
-      ${ring(RX - 9, RY - 9, 'stroke="#B9B5A8" stroke-width="3.5"')}
-      ${ring(RX + 9, RY + 9, 'stroke="#B9B5A8" stroke-width="3.5"')}
+      ${ring(RX, RY, 'stroke="#2C463B" stroke-width="54"')}
+      ${ring(RX, RY, 'stroke="#6E5A43" stroke-width="36" stroke-dasharray="8 13"')}
+      ${ring(RX - 11, RY - 11, 'stroke="#B9B5A8" stroke-width="4"')}
+      ${ring(RX + 11, RY + 11, 'stroke="#B9B5A8" stroke-width="4"')}
     </g>
     <g id="layer-hub" transform="translate(${CX} ${CY})">${hubImage(HUB_SIZE)}<g id="hub-contents"></g></g>
     <g id="layer-dir" aria-hidden="true"></g>
