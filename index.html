@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mexican Train: big screen</title>
+  <meta name="theme-color" content="#123528">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Big+Shoulders+Display:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%2720%27 y=%274%27 width=%2724%27 height=%2756%27 rx=%276%27 fill=%27%23F3EDDC%27/%3E%3Cline x1=%2724%27 y1=%2732%27 x2=%2740%27 y2=%2732%27 stroke=%27%23B9AF97%27 stroke-width=%272%27/%3E%3Ccircle cx=%2732%27 cy=%2718%27 r=%274%27 fill=%27%23D23F3F%27/%3E%3Ccircle cx=%2732%27 cy=%2746%27 r=%274%27 fill=%27%23D23F3F%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="host">
+  <p id="demo-banner" class="demo-banner" hidden>Demo mode: tabs on this computer only. Add your Firebase settings to use phones.</p>
+  <div class="host-layout">
+    <section class="stage" aria-label="Train track with a station for each player">
+      <svg id="track" viewBox="0 -80 1000 890" preserveAspectRatio="xMidYMid meet"></svg>
+      <canvas id="confetti" aria-hidden="true"></canvas>
+    </section>
+    <aside id="panel" class="panel" aria-live="polite"></aside>
+  </div>
+  <div id="sheet" class="sheet" hidden></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script type="module" src="js/host.js"></script>
+</body>
+</html>
