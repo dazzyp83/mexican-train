@@ -2,7 +2,7 @@
 
 import { createBackend } from "./backend.js";
 import * as R from "./rules.js";
-import { esc, dominoSVG, engineSVG, PIP_COLOURS } from "./art.js";
+import { esc, dominoSVG, trainImg, PIP_COLOURS } from "./art.js";
 
 const app = document.getElementById("app");
 const params = new URLSearchParams(location.search);
@@ -155,7 +155,7 @@ const builders = {
     const i = seatIndex();
     const n = (state.game.seatOrder || []).length;
     return `${header()}<main class="screen">
-      <div class="hero-train">${engineSVG(R.colourHex(me.colour), 180, `${me.name}'s train`)}</div>
+      <div class="hero-train">${trainImg(me.colour, `${me.name}'s train`)}</div>
       <h1 class="title">You're on the line</h1>
       <p class="lead">${i >= 0 ? `Seat ${i + 1} of ${n}. ` : ""}Waiting for the host to start the game.</p>
       <button class="btn btn-quiet" data-action="edit">Change name or colour</button></main>`;
@@ -225,7 +225,7 @@ const builders = {
 
   reveal: () => `${header()}<main class="screen center">
       ${roundLabel()}
-      <div class="hero-train">${engineSVG("#8A2432", 180, "The results train")}</div>
+      <div class="hero-train">${trainImg("results", "The results train")}</div>
       <h1 class="title">Eyes on the big screen</h1>
       <p class="lead">The results train is on its way.</p></main>`,
 
@@ -267,7 +267,7 @@ function swatches() {
     const by = taken.get(c.id);
     const selected = state.colour === c.id;
     return `<button type="button" class="swatch${selected ? " is-selected" : ""}" data-colour="${c.id}" style="--c:${c.hex}" aria-pressed="${selected}" ${by ? "disabled" : ""} aria-label="${c.name}${by ? `, taken by ${esc(by)}` : ""}">
-      <span class="swatch-chip"></span><span class="swatch-name">${by ? "Taken" : c.name}</span>
+      ${trainImg(c.id, "", "swatch-train")}<span class="swatch-name">${by ? "Taken" : c.name}</span>
     </button>`;
   }).join("");
 }
@@ -276,7 +276,7 @@ function preview() {
   if (!state.colour) return "";
   const name = state.name.trim() || "Your";
   const suffix = state.me?.station || R.stationSuffix(state.be.uid + name);
-  return `${engineSVG(R.colourHex(state.colour), 120, "Your train")}<p class="preview-name">${esc(name)} ${esc(suffix)}</p>`;
+  return `${trainImg(state.colour, "Your train", "preview-train")}<p class="preview-name">${esc(name)} ${esc(suffix)}</p>`;
 }
 
 /* ---------- Score entry ---------- */
