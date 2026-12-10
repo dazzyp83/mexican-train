@@ -2,7 +2,7 @@
 
 import { createBackend } from "./backend.js";
 import * as R from "./rules.js";
-import { esc, hub, station, engine, IVORY } from "./art.js";
+import { esc, station, hubImage, hubContents, trainImage, IVORY } from "./art.js";
 import * as S from "./sound.js";
 import { confetti } from "./confetti.js";
 import qrcode from "./vendor/qrcode.mjs";
@@ -12,7 +12,8 @@ const CX = 500, CY = 420, RX = 290, RY = 185;
 const SRX = RX + 115, SRY = RY + 130; // stations sit outside the track, clear of the train
 const TOP = -Math.PI / 2;
 const HOST_KEY = "mt-host-game";
-const RESULTS_TRAIN = "#8A2432";
+const HUB_SIZE = 316; // centre piece, sized to sit just inside the track
+const TRAIN_LENGTH = 78; // the results train on the track
 
 const svg = document.getElementById("track");
 const panel = document.getElementById("panel");
@@ -80,26 +81,19 @@ function buildTrack() {
       ${ring(RX - 9, RY - 9, 'stroke="#B9B5A8" stroke-width="3.5"')}
       ${ring(RX + 9, RY + 9, 'stroke="#B9B5A8" stroke-width="3.5"')}
     </g>
-    <g id="layer-hub" transform="translate(${CX} ${CY})"></g>
+    <g id="layer-hub" transform="translate(${CX} ${CY})">${hubImage(HUB_SIZE)}<g id="hub-contents"></g></g>
     <g id="layer-dir" aria-hidden="true"></g>
     <g id="layer-stations"></g>
-    <g id="layer-train" aria-hidden="true"><g id="train">${engine(RESULTS_TRAIN)}</g></g>
+    <g id="layer-train" aria-hidden="true"><g id="train">${trainImage("results", TRAIN_LENGTH)}</g></g>
     <g id="layer-bubbles"></g>`;
   placeTrain(state.trainTheta);
 }
 
 function placeTrain(t) {
   const [x, y] = trackPt(t);
-  const dx = -RX * Math.sin(t), dy = RY * Math.cos(t);
-  let ang = (Math.atan2(dy, dx) * 180) / Math.PI;
-  let flip = 1;
-  if (dx < -0.01) {
-    flip = -1;
-    ang -= 180;
-  }
-  ang = ((ang + 540) % 360) - 180;
-  ang = Math.max(-32, Math.min(32, ang));
-  document.getElementById("train").setAttribute("transform", `translate(${x.toFixed(1)} ${(y + 5).toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${flip} 1)`);
+  const dx = -RX * Math.sin(t), dy = RY * Math.cos(t); // direction of travel (clockwise)
+  const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+  document.getElementById("train").setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(ang - 90).toFixed(1)})`);
 }
 
 // Runs the train clockwise round the track to angle `target`.
@@ -221,11 +215,30 @@ function renderBubbles() {
     .join("");
 }
 
+// Gives each player (up to eight) the free spur that points most nearly at their station.
+function spurTrains(players) {
+  const free = new Set([0, 45, 90, 135, 180, 225, 270, 315]);
+  const out = [];
+  players.forEach((p, i) => {
+    if (!free.size) return;
+    const [x, y] = stationPt(angleFor(i, players.length));
+    const want = ((Math.atan2(y - CY, x - CX) * 180) / Math.PI + 360) % 360;
+    let best = null, bestGap = 999;
+    for (const a of free) {
+      const gap = Math.min(Math.abs(a - want), 360 - Math.abs(a - want));
+      if (gap < bestGap) [best, bestGap] = [a, gap];
+    }
+    free.delete(best);
+    out.push({ colourId: p.colour, angle: best });
+  });
+  return out;
+}
+
 function renderTrack() {
   const g = state.game;
   const s = seated();
   const showRound = g && ["double", "playing", "scoring", "reveal", "standings"].includes(g.phase);
-  document.getElementById("layer-hub").innerHTML = hub(showRound ? R.engineFor(g.round) : R.HIGH_DOUBLE, s.map((p) => R.colourHex(p.colour)));
+  document.getElementById("hub-contents").innerHTML = hubContents(HUB_SIZE, showRound ? R.engineFor(g.round) : R.HIGH_DOUBLE, spurTrains(s));
   document.getElementById("layer-stations").innerHTML = s.map((p, i) => stationGroup(p, angleFor(i, s.length))).join("");
   renderDirection();
   renderBubbles();

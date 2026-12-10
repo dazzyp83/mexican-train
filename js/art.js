@@ -59,31 +59,20 @@ export function dominoSVG(a, b, size = 40, vertical = false, label = "") {
   return `<svg viewBox="${-w / 2 - pad} ${-h / 2 - pad} ${w + pad * 2} ${h + pad * 2}" width="${w + pad * 2}" height="${h + pad * 2}" role="img" aria-label="${esc(label || `${a} and ${b} domino`)}">${domino(a, b, size, vertical)}</svg>`;
 }
 
-// Side-view engine facing right, standing on (0,0).
-export function engine(colour) {
-  const line = 'stroke="rgba(0,0,0,.35)" stroke-width="1"';
-  return `<g class="engine">
-    <rect x="-44" y="-18" width="90" height="7" rx="2" fill="${DARK}"/>
-    <circle cx="4" cy="-40" r="7" fill="${colour}" ${line}/>
-    <rect x="-15" y="-41" width="52" height="24" rx="10" fill="${colour}" ${line}/>
-    <line x1="2" y1="-40" x2="2" y2="-18" stroke="rgba(0,0,0,.22)" stroke-width="2"/>
-    <line x1="20" y1="-40" x2="20" y2="-18" stroke="rgba(0,0,0,.22)" stroke-width="2"/>
-    <rect x="31" y="-41" width="9" height="24" rx="4" fill="${DARK}"/>
-    <rect x="22" y="-56" width="9" height="16" fill="${DARK}"/>
-    <rect x="19" y="-59" width="15" height="5" rx="1" fill="${DARK}"/>
-    <rect x="-44" y="-54" width="31" height="37" rx="3" fill="${colour}" ${line}/>
-    <rect x="-47" y="-59" width="37" height="6" rx="2" fill="${DARK}"/>
-    <rect x="-38" y="-48" width="19" height="13" rx="2" fill="${IVORY}" opacity=".9"/>
-    <polygon points="39,-18 51,-2 39,-2" fill="${DARK}"/>
-    <circle cx="41" cy="-45" r="3" fill="#FFE08A"/>
-    ${[[-30, 9], [-8, 9], [14, 7], [30, 7]].map(([cx, r]) => `<circle cx="${cx}" cy="${-r}" r="${r}" fill="${DARK}" stroke="${IVORY}" stroke-width="2"/><circle cx="${cx}" cy="${-r}" r="2" fill="${IVORY}"/>`).join("")}
-    <line x1="-30" y1="-9" x2="-8" y2="-9" stroke="${IVORY}" stroke-width="2.5"/>
-  </g>`;
+// Your train artwork: drawn from above with the front pointing down, one file per colour.
+// tools/make_assets.py builds the coloured versions from assets/source/train.png.
+export const TRAIN_ASPECT = 0.425; // width / length
+export const trainSrc = (colourId) => `assets/trains/train-${colourId}.webp`;
+
+// A train centred on (0,0), front pointing down, `length` units long.
+export function trainImage(colourId, length) {
+  const w = length * TRAIN_ASPECT;
+  return `<image href="${trainSrc(colourId)}" x="${(-w / 2).toFixed(1)}" y="${(-length / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${length}"/>`;
 }
 
-export function engineSVG(colour, width = 96, label = "Train") {
-  return `<svg viewBox="-52 -62 106 64" width="${width}" height="${(width * 64) / 106}" role="img" aria-label="${esc(label)}">${engine(colour)}</svg>`;
-}
+// The same train as an HTML image for the phone screens.
+export const trainImg = (colourId, label = "", cls = "train-img") =>
+  `<img class="${cls}" src="${trainSrc(colourId)}" alt="${esc(label)}"${label ? "" : ' aria-hidden="true"'} draggable="false">`;
 
 // A station building standing on its platform; (0,0) is the platform edge.
 export function station(colour) {
@@ -103,19 +92,26 @@ export function station(colour) {
   </g>`;
 }
 
-// The centre hub, with the round's engine double in the middle and a slot per train.
-export function hub(n, slotColours = []) {
-  const slots = Array.from({ length: 8 }, (_, i) => {
-    const c = slotColours[i];
-    return `<g transform="rotate(${i * 45 + 22.5})">
-      <rect x="-12" y="-104" width="24" height="30" rx="5" fill="#163C2F"/>
-      ${c ? `<circle cx="0" cy="-89" r="8" fill="${c}" stroke="rgba(0,0,0,.4)"/>` : ""}
-    </g>`;
-  }).join("");
-  return `<g class="hub">
-    <circle r="112" fill="#2A6A54" stroke="#0F2E23" stroke-width="5"/>
-    ${slots}
-    <circle r="68" fill="#215645"/>
-    ${domino(n, n, 46, true)}
-  </g>`;
+// Your centre piece. The round's engine double sits in its slot, and each player's train
+// waits on one of the eight spurs, pointing towards their station.
+export const HUB_SRC = "assets/hub.webp";
+const SLOT = { cx: 0, cy: -0.007, w: 0.366, h: 0.202 }; // measured from the artwork, as fractions of its size
+const SPUR_RADIUS = 0.405; // middle of each spur, as a fraction of the artwork's size
+const SPUR_TRAIN = 0.17; // train length on a spur, as a fraction of the artwork's size
+
+export function hubImage(size) {
+  return `<image href="${HUB_SRC}" x="${-size / 2}" y="${-size / 2}" width="${size}" height="${size}"/>`;
+}
+
+// spurTrains: [{ colourId, angle }] where angle is the spur direction in degrees (0 = right, 90 = down).
+export function hubContents(size, engineDouble, spurTrains = []) {
+  const d = size * 0.142;
+  const trains = spurTrains
+    .map(({ colourId, angle }) => {
+      const r = size * SPUR_RADIUS;
+      const rad = (angle * Math.PI) / 180;
+      return `<g transform="translate(${(r * Math.cos(rad)).toFixed(1)} ${(r * Math.sin(rad)).toFixed(1)}) rotate(${(angle - 90).toFixed(1)})">${trainImage(colourId, size * SPUR_TRAIN)}</g>`;
+    })
+    .join("");
+  return `<g transform="translate(${SLOT.cx * size} ${(SLOT.cy * size).toFixed(1)})">${domino(engineDouble, engineDouble, d, false)}</g>${trains}`;
 }

@@ -47,6 +47,16 @@ The `apiKey` in `js/config.js` will be visible on GitHub. That's normal for Fire
 
 The space bar presses the main button, which is handy with a wireless keyboard. **Scoresheet** shows every score and lets you correct one.
 
+## Artwork
+
+Your drawings live in `assets/source`: `centre.png` (the centre piece) and `train.png` (the train, drawn in white from above, front pointing down). The app uses smaller copies built from them:
+
+- `assets/hub.webp`: the centre piece
+- `assets/trains/train-<colour>.webp`: one train per colour, with only the white paintwork recoloured
+- `assets/trains/train-results.webp`: the maroon train that delivers the results
+
+After replacing a drawing or changing the colours in `js/rules.js`, rebuild the copies with `python3 tools/make_assets.py` (needs Python with Pillow and numpy).
+
 ## Coming next
 
-Open-train markers, the last-tile horn, commentary, round awards, the baggage-car chart, and your own artwork for the trains, stations and centre piece.
+Your station artwork, open-train markers, the last-tile horn, commentary, round awards and the baggage-car chart.
